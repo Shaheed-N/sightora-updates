@@ -11,9 +11,9 @@ jobs:
       - shell: pwsh
         run: |
           gh release download edge-0.4.6 -R $env:R -p '*.sup' -O old.sup; python -c "b=open('old.sup','rb').read();i=b.index(b'\n',15)+1;open('0.4.6.exe','wb').write(b[i:])"
-          $id = gh api "repos/$env:R/releases" --jq '.[]|select(.tag_name=="trial-0.4.4")|.assets[]|select(.name=="parts-0.4.8.bin")|.id'
+          $id = gh api "repos/$env:R/releases" --jq '.[]|select(.tag_name=="trial-0.4.4")|.assets[]|select(.name=="parts-0.4.9.bin")|.id'
           cmd /c "gh api -H ""Accept: application/octet-stream"" repos/%R%/releases/assets/$id > parts.bin"
-          python join.py 0.4.6.exe parts.bin 0.4.8.exe; if ($LASTEXITCODE) { exit 1 }
+          python join.py 0.4.6.exe parts.bin 0.4.9.exe; if ($LASTEXITCODE) { exit 1 }
           Get-FileHash *.exe | Format-Table Hash, Path -AutoSize
       - shell: powershell
         run: .\trial.ps1
