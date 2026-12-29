@@ -1,20 +1,19 @@
-name: put the update file together
+name: update trial
 on: { push: { branches: [trial] } }
-permissions: { contents: write }
+permissions: { contents: write }   # a draft is only seen with this
 jobs:
-  join:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env: { GH_TOKEN: "${{ github.token }}", R: "Shaheed-N/sightora-updates" }
+  trial:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          set -e
-          gh release download edge-0.4.5 -R $R -p '*.sup' -O old.sup
-          python3 -c "b=open('old.sup','rb').read();i=b.index(b'\n',15)+1;open('old.exe','wb').write(b[i:])"
-          id=$(gh api repos/$R/releases --jq '.[]|select(.tag_name=="trial-0.4.4")|.assets[]|select(.name=="parts-0.4.6.bin")|.id')
-          gh api -H "Accept: application/octet-stream" repos/$R/releases/assets/$id > parts.bin
-          python3 join.py old.exe parts.bin new.exe
-          cat head-0.4.6.txt new.exe > sightora-edge-windows-0.4.6.sup
-          echo "870f7637af80d8b0dc96725d65164f8d9b575ff0b292604e67b31db73a8de819  sightora-edge-windows-0.4.6.sup" | sha256sum -c -
-          gh release create edge-0.4.6 -R $R --draft --target main --title "Sightora Edge 0.4.6 for Windows" --notes "Signed update. The Sightora program on the customer's computer checks the signature and installs it by itself." sightora-edge-windows-0.4.6.sup
+      - shell: pwsh
+        run: |
+          gh release download edge-0.4.6 -R $env:R -p '*.sup' -O old.sup; python -c "b=open('old.sup','rb').read();i=b.index(b'\n',15)+1;open('0.4.6.exe','wb').write(b[i:])"
+          $id = gh api "repos/$env:R/releases" --jq '.[]|select(.tag_name=="trial-0.4.4")|.assets[]|select(.name=="parts-0.4.7.bin")|.id'
+          cmd /c "gh api -H ""Accept: application/octet-stream"" repos/%R%/releases/assets/$id > parts.bin"
+          python join.py 0.4.6.exe parts.bin 0.4.7.exe; if ($LASTEXITCODE) { exit 1 }
+          Get-FileHash *.exe | Format-Table Hash, Path -AutoSize
+      - shell: powershell
+        run: .\trial.ps1
