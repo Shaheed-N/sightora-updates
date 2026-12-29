@@ -1,0 +1,55 @@
+{
+ "windows": {
+  "version": "0.4.9",
+  "url": "https://github.com/Shaheed-N/sightora-updates/releases/download/edge-0.4.9/sightora-edge-windows-0.4.9.sup",
+  "sha256": "ae5ecf4ae4e687681af1a097f00938fbb46c6f2747fb557f1a2c0acd44156d68",
+  "size": 284550616
+ },
+ "linux": {
+  "version": "0.5.0",
+  "size": 530895,
+  "sha256": "f3c9038d145f486c16da787904f724df3dab4f84dd1223598cf6628e99e57ea9"
+ },
+ "models": [
+  {
+   "name": "coco_yolox_tiny.onnx",
+   "sha256": "1a5537875349cd7a385361df55eae182b5b20e3e39fc55cb459e7bfab711714f",
+   "size": 20294560
+  },
+  {
+   "name": "far_ppe.onnx",
+   "sha256": "99e5e30971c08eaa75ce5e2bb130a0917c714c3bb4fd067de4323c8b68ed625d",
+   "size": 3601233
+  },
+  {
+   "name": "fire_smoke_yolox_nano.onnx",
+   "sha256": "5743ba7775fda077356e964d1854c1642311f183a24d5dbb955960ccb3f29447",
+   "size": 3688430
+  },
+  {
+   "name": "headwear.onnx",
+   "sha256": "37d5f96675a7995527f8daf5a25554c0fd9f6384a82e7c0b5562a0a764cfbe61",
+   "size": 538811
+  },
+  {
+   "name": "headwear_card.onnx",
+   "sha256": "c1b8e22e790b93fbced23fa1f0fcc7be951a30b40de52a4b88148cc8755789d0",
+   "size": 27436425
+  },
+  {
+   "name": "people_dfine.onnx",
+   "sha256": "d678f3baebfb909d3a20f21d1d807544d0172ed47fa1ab88e7fcdec7e365b236",
+   "size": 125348332
+  },
+  {
+   "name": "person_reid.onnx",
+   "sha256": "3989cf7c3821ea32147ecaf6b5e874ac969e4c815976e1870ff2df5f8168a634",
+   "size": 3574662
+  },
+  {
+   "name": "ppe_yolox.onnx",
+   "sha256": "239951b1f5ac64c463fb9395552aeb8015cbe099cba5ed9b699c36910b18f63a",
+   "size": 20245690
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+name: setup trial
+on: { push: { branches: [trial-setup] } }
+permissions: { contents: write }   # a draft is only seen with this
+env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
+jobs:
+  models:      # the model files of the public Windows program, each under its SHA-256, for Linux servers
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'; $o = Get-Content offer.json -Raw | ConvertFrom-Json
+          $there = @(gh release view models -R $env:R --json assets --jq '.assets[].name'); $need = @($o.models | Where-Object { $there -notcontains "$($_.sha256).onnx" })
+          "still needed: $($need.Count) of $($o.models.Count)"; if (-not $need) { exit 0 }
+          curl.exe -sL -o p.sup $o.windows.url; if ((Get-FileHash p.sup).Hash.Length -ne 64) { exit 1 }
+          python -c "b=open('p.sup','rb').read();i=b.index(b'\n',15)+1;open('s.exe','wb').write(b[i:])"
+          if ((Get-FileHash s.exe).Hash -ne $o.windows.sha256) { 'wrong file'; exit 1 }
+          Start-Process .\s.exe '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          $all = Get-ChildItem 'C:\Program Files\SightoraEdge' -Recurse -Filter *.onnx | ForEach-Object { [pscustomobject]@{ h = (Get-FileHash $_.FullName).Hash.ToLower(); f = $_.FullName } }
+          mkdir up | Out-Null; foreach ($m in $need) { $a = $all | Where-Object h -eq $m.sha256 | Select-Object -First 1; if ($a) { Copy-Item $a.f "up\$($m.sha256).onnx"; "found $($m.name)" } else { "NOT IN THE PROGRAM: $($m.name)" } }
+          Get-ChildItem up | ForEach-Object { gh release upload models $_.FullName -R $env:R; if ($LASTEXITCODE) { exit 1 } }
+          if ((Get-ChildItem up).Count -ne $need.Count) { exit 1 }
+  windows:
+    strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
+    runs-on: "${{ matrix.os }}"
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - { shell: powershell, run: ".\\trial.ps1" }
+  linux:
+    needs: models
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm] } }
+    runs-on: "${{ matrix.os }}"
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          id=$(gh api repos/$R/releases --jq '.[]|select(.tag_name=="trial-setup")|.assets[]|select(.name=="edge-linux.tgz")|.id')
+          gh api -H "Accept: application/octet-stream" repos/$R/releases/assets/$id > edge-linux.tgz
+          bash trial.sh

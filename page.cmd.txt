@@ -1,0 +1,12 @@
+@echo off
+chcp 65001 >nul
+title Sightora
+set "SELF=%~f0"
+fltmc >nul 2>&1 && goto run
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath $env:SELF -Verb RunAs" && exit /b
+pause
+exit /b
+:run
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:SIGHTORA_CODE='CODE-HERE'; $env:SIGHTORA_LANG='az'; $env:SIGHTORA_FROM='http://localhost:9180'; [Net.ServicePointManager]::SecurityProtocol=3072; irm http://localhost:9180/setup.ps1 | iex"
+echo.
+pause
