@@ -1,0 +1,2 @@
+SIGHTORA-SUP-1
+{"product":"edge-windows","version":"0.4.4","sha256":"f799c4ec09ec7ec4fdbe1d05bca3512fd490eff9b296a3b9015e0d34bde13e8e","size":284025091,"kid":"u1","sig":"TU7e0g0GZlMFbwm2z7MUD6GCjc1nF_kRxSK_GURt-Uk8LmJNlFpivZPvHVL_2tWcT-_6aSOjPXendcghN_QCQq97qMjMvVPNYOh8edaLOWu-iHF7fAZ9Vj08vH3sEoBG"}
