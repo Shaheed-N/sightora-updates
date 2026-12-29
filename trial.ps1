@@ -17,9 +17,12 @@ function Update($new) {
 
 Say '== 1. the customer today: 0.4.4, the live picture program runs, 0.4.5 comes'
 Hand '.\0.4.4.exe' '0.4.4'; $n4 = Files; Live; $s = Update '0.4.5'; Check ($s -eq 'ok' -and (Ver) -eq '0.4.5') '0.4.5 took over while the live picture program ran'
-Check ((Files) -eq $n4) "as many files as before ($n4)"
+Check ((Files) -ge $n4) "files: $n4 before, $(Files) now"
 Check (-not (Get-Process go2rtc -ErrorAction SilentlyContinue)) 'the old live picture program is gone'; Check (-not (Test-Path "$App\_before")) 'the old folder is cleared away'
 schtasks.exe /Query /TN 'Sightora Edge Back' 2>$null | Out-Null; Check ($LASTEXITCODE -ne 0) 'no way-back task is left'
+Say '== 1b. the new page from the installed program'
+foreach ($u in '', 'page/page.css', 'page/inter.woff2', 'page/hello.jpg', 'page/favicon-32.png') { $r = try { Invoke-WebRequest "http://127.0.0.1:8765/$u" -UseBasicParsing -TimeoutSec 10 } catch { $null }
+  Check ($r -and $r.StatusCode -eq 200 -and $r.RawContentLength -gt 500) "/$u answers $($r.StatusCode), $($r.RawContentLength) bytes, $($r.Headers['Content-Type'])" }
 Say '== 2. the live picture program of 0.4.5 and the demand to talk back'
 $f = Start-Process python '-u', '.\asks.py', '15541' -PassThru -WindowStyle Hidden -RedirectStandardOutput asks.txt; Start-Sleep 2
 [IO.File]::WriteAllText("$pwd\go.json", '{"api":{"listen":"127.0.0.1:19842"},"rtsp":{"listen":""},"webrtc":{"listen":""}}')
