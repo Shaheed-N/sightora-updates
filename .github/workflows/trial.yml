@@ -1,0 +1,9 @@
+name: update trial
+on: { push: { branches: [trial] } }
+jobs:
+  hello:
+    runs-on: windows-2022
+    timeout-minutes: 3
+    steps:
+      - shell: powershell
+        run: $PSVersionTable.PSVersion.ToString(); (Get-CimInstance Win32_OperatingSystem).Caption
