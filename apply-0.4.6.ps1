@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Continue'
 $NewVersion = '0.4.6'
-$OldVersion = '0.4.4'
+$OldVersion = '0.4.5'
 $NewSetup = 'C:\ProgramData\SightoraEdge\update\SightoraEdge-Setup-0.4.6.exe'
 $OldSetup = 'C:\ProgramData\SightoraEdge\update\installed-setup.exe'
 $ResultFile = 'C:\ProgramData\SightoraEdge\update\result.json'
