@@ -11,8 +11,12 @@ line() { local t0=$SECONDS; curl -fsSL http://localhost:9180/setup.sh | sudo env
 . /etc/os-release; say "== $PRETTY_NAME, $(uname -m), $(python3 -V), $(systemctl --version | head -1)"
 
 # a camera: a moving test picture over RTSP, on the address of this machine
-IP=$(hostname -I | awk '{print $1}'); docker run -d --rm --name cam --network host -e MTX_PATHS_ALL_SOURCE=publisher bluenviron/mediamtx:1.9.3 >/dev/null 2>&1; sleep 4
-docker run -d --rm --name pic --network host linuxserver/ffmpeg:latest -re -f lavfi -i testsrc2=size=1280x720:rate=10 -c:v libx264 -preset ultrafast -g 20 -pix_fmt yuv420p -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/cam >/dev/null 2>&1
+IP=$(hostname -I | awk '{print $1}'); sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
+docker run -d --name cam --network host bluenviron/mediamtx:1.9.3 >/dev/null 2>&1; sleep 4
+nohup ffmpeg -nostdin -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=10 -c:v libx264 -preset ultrafast -g 20 -pix_fmt yuv420p -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/cam > pic.log 2>&1 &
+sleep 5; check 'the test camera itself gives a picture' timeout 20 ffprobe -v error -rtsp_transport tcp -show_streams "rtsp://$IP:8554/cam"
+# a fresh Ubuntu Server has Python without its venv part: the setup must bring it
+sudo apt-get remove -y -qq python3-venv "$(python3 -c 'import sys; print("python3.%d-venv" % sys.version_info[1])')" >/dev/null 2>&1; say "Python can make environments before the setup: $(python3 -c 'import ensurepip, venv; print("yes")' 2>/dev/null || echo no)"
 CAM="rtsp://$IP:8554/cam" nohup python3 site.py >/dev/null 2>&1 & sleep 3
 check 'the stand-in site answers' curl -fs http://localhost:9180/api/setup
 
@@ -40,6 +44,6 @@ sudo systemctl restart sightora-edge; sleep 3; check 'connected after a restart'
 
 say '== 4. the same server once more with a new code'
 line BCDE-3456; check 'it says done' said 'Hazırdır'; check 'no model is downloaded again' said '(0 MB)'; check 'connected' till connected 60
-[ "$bad" -eq 0 ] || { say 'the last lines of the program:'; sudo journalctl -u sightora-edge --no-pager -n 40 | cut -c1-220; docker logs pic 2>&1 | tail -5; }
+[ "$bad" -eq 0 ] || { say 'the last lines of the program:'; sudo journalctl -u sightora-edge --no-pager -n 40 | cut -c1-220; echo 'test camera:'; tail -5 pic.log; docker logs cam 2>&1 | tail -8; }
 say 'what the site was asked:'; tail -8 site.log | cut -c1-420
 say "== $([ "$bad" -eq 0 ] && echo GREEN || echo "RED, $bad failed")"; exit "$bad"

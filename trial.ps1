@@ -38,8 +38,14 @@ $sleep = powercfg.exe /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE | Select-Strin
 $t = Get-ScheduledTask 'Sightora Edge'; Check ($t.Principal.UserId -match 'SYSTEM|S-1-5-18' -and $t.Settings.Enabled) 'it starts with Windows, without anybody signed in'
 
 Say '== 5. the computer starts again'
-Stop-ScheduledTask 'Sightora Edge'; Get-Process SightoraEdge -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3; Check (-not (State)) 'the program is stopped'
+$was = @(Get-Process SightoraEdge -ErrorAction SilentlyContinue).Id; Say "it runs as $($was -join ', ')"; $cut = Get-Date
+Stop-ScheduledTask 'Sightora Edge'; Get-Process -Id $was -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+$now = Get-Process SightoraEdge -ErrorAction SilentlyContinue; Check ($was.Count -gt 0 -and -not ($now | Where-Object { $was -contains $_.Id })) 'the program is stopped'
+Say "stopped at $($cut.ToString('HH:mm:ss.f')); since then: $(if ($now) { ($now | ForEach-Object { "$($_.Id) started $($_.StartTime.ToString('HH:mm:ss.f'))" }) -join ', ' } else { 'nothing runs' }); the 5 minute task last ran $((Get-ScheduledTaskInfo 'Sightora Edge').LastRunTime.ToString('HH:mm:ss'))"
 Start-ScheduledTask 'Sightora Edge'; Check (Phase 'connected' 120) 'it connects again by itself'
+
+Say '== 5b. it dies and nobody starts it: Windows itself brings it back within 5 minutes'
+Get-Process SightoraEdge | Stop-Process -Force; $t0 = Get-Date; Check (Phase 'connected' 330) "it came back by itself after $([int]((Get-Date) - $t0).TotalSeconds) s"
 
 Say '== 6. the same computer once more, and the internet breaks in the middle of the download'
 curl.exe -sL -o whole.sup (Get-Content offer.json -Raw | ConvertFrom-Json).windows.url; Mode 'cut'; Page 'BCDE-3456'; Check ($said -match 'Hazırdır') 'it goes on where it stopped and says done'
